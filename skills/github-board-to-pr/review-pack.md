@@ -20,7 +20,7 @@ the code (the `dev-review` skill reads it). It lives OUTSIDE the worktree, so it
   "issue": 141,
   "pr": 162,
   "branch": "build/units-floor-field",
-  "worktree": "C:/Users/you/Desktop/your-app-builds/units-floor-field",
+  "worktree": "C:/Users/you/Desktop/Taxace-builds/units-floor-field",
   "outcome": "ready",
   "asked": "One or two plain sentences: what the card asked for, in the card's own terms.",
   "built": [

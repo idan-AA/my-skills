@@ -16,6 +16,8 @@ const SKIP_DIRS = new Set([
   "docs", "built-in-browser", "computer-use", "morning", "deep-research", "chrome-browser", "import-memory",
   "skill-creator", "setup-writing-style", "google-workspace",
   "pdf", "xlsx", "pptx", "docx",
+  // Deleted skills, other people's skills (link to their repos instead), and machine-only skills.
+  ".trash", "matt-pocock", "idan-server-connect",
 ]);
 const SKIP_PREFIXES = [".bucket-"];
 // Per-machine or per-client files: never published. An example file is written instead where useful.
@@ -45,6 +47,7 @@ function skipped(rel, name) {
 rmSync(DEST, { recursive: true, force: true });
 cpSync(SRC, DEST, {
   recursive: true,
+  dereference: true, // some skills are links to ~/.agents/skills: publish their files, not the link
   filter: (from) => {
     const rel = relative(SRC, from);
     if (!rel) return true;

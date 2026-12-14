@@ -1,6 +1,6 @@
 ---
 name: github-board-to-pr
-description: Turn every card the owner queued in "Needs Building" on a GitHub project board into a reviewed PR, then move the card to "Needs Dev Review". This session is the Opus manager. Fresh sonnet-builder agents build each card in its own worktree, a fresh Opus reviewer checks it, and the owner approves each commit. Use when the owner says "/github-board-to-pr", "build the board", "work the Needs Building column", "turn the board cards into PRs", or names a board (`/github-board-to-pr yourapp`). If nothing is queued, it also picks up stale In progress cards. It never merges.
+description: Turn every card the owner queued in "Needs Building" on a GitHub project board into a reviewed PR, then move the card to "Needs Dev Review". This session is the Opus manager. Fresh sonnet-builder agents build each card in its own worktree, a fresh Opus reviewer checks it, and the owner approves each commit. Use when the owner says "/github-board-to-pr", "build the board", "work the Needs Building column", "turn the board cards into PRs", or names a board (`/github-board-to-pr taxace`). If nothing is queued, it also picks up stale In progress cards. It never merges.
 ---
 
 # GitHub board to PR
@@ -38,7 +38,7 @@ agents never do either, and this session commits only in step 5, one card at a t
 whether the repo has commit gates.
 
 Pick the project:
-1. If the owner named one (`/github-board-to-pr yourapp`), use it (match `name`, case-insensitive).
+1. If the owner named one (`/github-board-to-pr taxace`), use it (match `name`, case-insensitive).
 2. Otherwise use the entry whose `repoRoot` is the current working directory (or the git toplevel containing it).
 3. Otherwise, if the current directory is a git repo with a GitHub remote, set it up as a new board (below).
 4. Otherwise ask which board.
@@ -160,10 +160,7 @@ Load the **sub-agent-manager** skill (Skill tool) once and follow it for every c
 - **Visual check and review pack (you, not a builder).** The owner reviews dozens of these later through the `dev-review` skill, and
   the pack is what makes that fast. For every card with a screen: start a dev server from the worktree on a free port (the project's
   `devReview.devCommand` / `portRange`), sign in per `devReview.login`, do the card's job on a real record, and take screenshots at
-  desktop width and about 390px of every screen it touches, after the action. **Before shots for the client:** before the
-  first builder edits anything, start the server once on the untouched worktree and take the same screens on the same
-  record at the same sizes (the pack's `before` list), so the client-review skill can show before and after without
-  rebuilding old code. Then write the pack exactly as
+  desktop width and about 390px of every screen it touches, after the action. Then write the pack exactly as
   `review-pack.md` (next to this file) describes, in `<buildsRoot>/_review/<slug>/`, never inside the worktree. Stop the server.
   No screen at all, or the check was impossible: still write the pack, with `visualCheck: "not-possible: <reason>"`. Update the
   pack again after step 4 with the reviewer verdict.

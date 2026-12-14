@@ -1,6 +1,6 @@
 ---
 name: sub-agent-manager
-description: "Run a build as the OPUS MANAGER over fresh SONNET BUILDER sub-agents. Opus does all the thinking (research, design, the plan, slicing, briefs, review, integration); every piece of actual building goes to a brand-new `sonnet-builder` sub-agent (Sonnet, 200K context, auto-compacts) that builds exactly one small slice and stops. Use when the owner says \"sub-agent-manager\", \"manage this with sub-agents\", \"spin up builders\", \"use sonnet agents to build this\", \"you plan, they build\", or hands over any sizable job (a UI overhaul, a backend feature, a refactor, a migration, a sweep) and wants it split up and built by sub-agents. Not for one-line fixes: do those yourself."
+description: 'Run a build as the OPUS MANAGER over fresh SONNET BUILDER sub-agents. Opus does all the thinking (research, design, the plan, slicing, briefs, review, integration); every piece of actual building goes to a brand-new `sonnet-builder` sub-agent (Sonnet, 200K context, auto-compacts) that builds exactly one small slice and stops. Use when the owner says "sub-agent-manager", "manage this with sub-agents", "spin up builders", "use sonnet agents to build this", "you plan, they build", or hands over any sizable job (a UI overhaul, a backend feature, a refactor, a migration, a sweep) and wants it split up and built by sub-agents. Not for one-line fixes: do those yourself.'
 ---
 
 # Sub-Agent Manager
@@ -54,6 +54,13 @@ focused worker with nothing in its head but that slice.
 - Read the skills the job needs (UI skills for a UI job, the database gate for DB work). You read
   them in full; builders get the parts that apply, named in their brief.
 - Settle every open decision now.
+- **Starting from a spec.** If the owner hands you a spec issue (made with `matt-pocock:to-spec`)
+  with tickets under it (made with `matt-pocock:to-tickets`), that IS the plan: read the spec and
+  every ticket (`gh issue view <n> --json number,title,body,labels`). Each ticket becomes one
+  slice (split it only if it is too big for one builder); its "blocked by" links become "Depends
+  on". Anything settled while grilling the owner (the spec's Implementation Decisions) is decided:
+  do not ask again. Ask the owner only about something the spec truly left open.
+- Read the repo's `GLOSSARY.md` and `docs/adr/` if they exist, and use their words in briefs.
 
 ### 2. Plan and slice (you)
 Write the plan to a file (in this repository: `docs/manager/PLAN-<job>.md`; elsewhere: the
@@ -72,8 +79,13 @@ scratchpad). It is for you, not the owner. It holds:
 - Status values: TODO / DOING / REVIEW / DONE / BLOCKED. Update the row the moment it changes.
 
 How to slice:
-- **By layer, then by area.** Data model first, then server logic, then UI, then wiring/docs.
-  Within a layer, by feature area or screen.
+- **Tracer bullets first.** Prefer a slice that cuts one narrow path through every layer (schema,
+  server, UI, tests), so each slice can be checked on its own. Do any prefactor first.
+- **Wide renames are the exception.** A change that breaks many files at once (renaming a table or
+  a shared type) goes expand, then migrate in batches, then contract, on one integration branch
+  that may fail its gates until the last slice; say so in every brief so no one "fixes" the red.
+- **Otherwise by layer, then by area.** Data model first, then server logic, then UI, then
+  wiring/docs. Within a layer, by feature area or screen.
 - **Shared hotspots get exactly one owner.** Route registries (`app/routes.ts`), permission
   catalogs, schema files, migration folders, shared UI component files, translation files. Either
   one slice owns the hotspot, or you make those edits yourself after the parallel slices land.
@@ -118,6 +130,10 @@ When every row is DONE:
 - Verify end to end the way a user would (for UI: the real browser per the repo's browser rule,
   desktop and phone width). This is yours; builders do not do the final live check.
 - Run the repo's after-build steps (updates file, help docs) or give them to a final builder slice.
+- If the job came from a spec: call the Skill tool with `matt-pocock:code-review` against the spec
+  issue, and treat its findings like any review finding (yours if tiny, a new builder if real).
+  If the build changed a term or made a hard-to-reverse decision, update `GLOSSARY.md` or add an
+  ADR. When you open the PR, call `matt-pocock:pr` for the body, with `Closes #<spec>, #<ticket>...`.
 - Report to the owner in chat: what was built, what you verified and how, what you fixed in
   review, what you did not verify, and anything that needs their decision. Never send them to read
   the plan file.
@@ -149,6 +165,12 @@ other file, do not change it: stop and say so in your report under BLOCKED.
   register routes in app/routes.ts>.
 - Read these skills before you start: <only the relevant ones, e.g. build-with-the-user-in-mind,
   ui-ux-pro-max, mobile-view-optimization>.
+- Build test first: call the Skill tool with `matt-pocock:tdd` and work red, green, refactor at
+  these test points: <the seams named in the spec or ticket, e.g. "the copy guard test",
+  "the invite core test">. Test what a user would notice, not how the code is arranged.
+- Use the words in `GLOSSARY.md` (if the repo has one) in names, comments and copy, and respect
+  `docs/adr/`. <If the slice comes from a ticket: "Your ticket is #<n>; read it with gh issue view.">
+- Your test-first work leaves files uncommitted: the no-git-writes rule below still holds.
 - No git write commands of any kind. No database writes. Do not cd into subdirectories.
 - Do not make product decisions. If something is ambiguous, pick nothing: report it under BLOCKED.
 - Other builders are editing other files in this same checkout right now. Leave every change you

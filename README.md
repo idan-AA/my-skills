@@ -17,6 +17,10 @@ node export.mjs      # copies ~/.claude/skills into skills/, minus private and t
 git diff --stat      # review before committing
 ```
 
-`export.mjs` leaves out Anthropic's bundled skills, sync caches and per-machine config, and swaps private
+Skills by other people are not copied here: for Matt Pocock's engineering skills see
+https://github.com/mattpocock/skills. Skills that build on open-source kits (HyperFrames, Herk Edit Kit) keep
+those projects' licenses in their `licenses/` folder.
+
+`export.mjs` leaves out Anthropic's bundled skills, other people's skills, deleted skills, sync caches and per-machine config, and swaps private
 details (emails, client names, local paths) for placeholders. Add any new private detail to its `REDACT` list
 before pushing.

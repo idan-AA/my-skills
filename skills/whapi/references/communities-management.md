@@ -168,7 +168,7 @@ reaches all community members at once.
 ```json
 // Tool: sendMessageText
 {
-  "to": "120363345077781365@g.us",
+  "to": "120363000000000003@g.us",
   "body": "Community announcement!"
 }
 // Use the ID of the group with "announcements": true - not the community ID itself

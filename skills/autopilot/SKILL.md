@@ -1,6 +1,6 @@
 ---
 name: autopilot
-description: "Autonomous, cycle-based development with an Opus manager orchestrating role agents: a fresh Opus PLANNER agent writes (or checks and enriches) a detailed 2 to 3 day plan, the owner approves it and signs off every decision, fresh Sonnet BUILDER agents build every slice, a fresh Opus REVIEWER agent checks it all, corrections are built and re-reviewed, a PR is opened, and a new Opus planner plans the next cycle. On first run it delivers a plan; if an approved plan exists it executes. Use when the owner says \"autopilot\", \"/autopilot\", \"/loop /autopilot\", \"run autonomously\", \"plan and build the next few days\", or \"keep the cycle going\"."
+description: "Autonomous, cycle-based development with an Opus manager orchestrating role agents: a fresh Opus PLANNER agent writes (or checks and enriches) a detailed 2 to 3 day plan, the owner approves it and signs off every decision, fresh Sonnet BUILDER agents build every slice, a fresh Opus REVIEWER agent checks it all, corrections are built and re-reviewed, a PR is opened, and a new Opus planner plans the next cycle. On first run it delivers a plan; if an approved plan exists it executes. Can start from a spec issue with tickets (made with matt-pocock:to-spec and to-tickets): \"/autopilot #31\". Use when the owner says \"autopilot\", \"/autopilot\", \"/autopilot #<issue>\", \"/loop /autopilot\", \"run autonomously\", \"plan and build the next few days\", or \"keep the cycle going\"."
 ---
 
 # Autopilot
@@ -80,6 +80,14 @@ Spawn ONE `opus-planner`. Its brief:
 - Horizon: 2 to 3 days of a strong developer's work, as 5 to 8 waves of 3 to 6 slices.
 - The plan template below, to be filled exactly.
 
+**Starting from a spec** (`/autopilot #<issue>`, or the owner points at a spec issue): the task is
+"check and enrich", and the source is the spec issue and its tickets, not a blank page. Tell the
+planner: read the spec and every ticket under it (`gh issue view`); one ticket becomes one slice
+(split only if too big for a builder); "blocked by" links set the waves; the spec's test seams go
+into each slice's "Done when"; the spec's Implementation Decisions go into the Decisions table
+with Sign-off `Signed in grilling <date>`, so the owner is not asked twice. Only questions the
+spec left open get a blank Sign-off. The planner also reads `GLOSSARY.md` and `docs/adr/`.
+
 When it returns: read the plan yourself and send it back to a NEW planner with your notes if a
 slice is vague, files collide inside a wave, an interface is missing, or a decision is hidden in a
 slice. Then show the owner, in chat: the planner's summary, the waves as one line each, and the
@@ -92,6 +100,8 @@ recommendation first). Set Phase AWAITING-APPROVAL.
 - Owner answers decisions: write each answer in the Sign-off column. Answers that change scope go
   to a NEW planner as an "enrich" task before you continue.
 - Owner asks for changes: back to PLAN with an enrich task.
+- Rows marked `Signed in grilling` already count as signed; show them to the owner in one line
+  ("12 decisions carried over from the spec"), not one by one.
 - Approved AND every row signed: Phase BUILD. Until then, build nothing. If this is a /loop run,
   schedule a long heartbeat (3600s, noop) or stop the loop and tell the owner how to restart it.
 
@@ -118,6 +128,8 @@ recommendation first). Set Phase AWAITING-APPROVAL.
   branch), the repo's gate commands, which waves touched UI (browser check at desktop and 390px),
   which touched auth, money, data scoping or secrets (security focus). For a large cycle, spawn
   2 or 3 reviewers in one message, each owning different waves, plus one security-only reviewer.
+- Cycle from a spec: after the opus-reviewer passes, also call the Skill tool with
+  `matt-pocock:code-review` against the spec issue. Its findings join the same CORRECT loop.
 - PASS: Phase PR.
 - CHANGES NEEDED: Phase CORRECT. Turn each finding into a fix slice for a fresh `sonnet-builder`
   (disjoint files, in waves), check returns, commit, then a NEW `opus-reviewer` re-checks the
@@ -129,6 +141,9 @@ recommendation first). Set Phase AWAITING-APPROVAL.
   branch recorded in STATE.md. Body: what the cycle delivered in plain words, the signed decisions,
   what was verified and how (gates, reviewer verdicts, browser checks), what was not verified,
   known follow-ups, and the PR attribution line. Never merge it yourself unless the owner says so.
+  Cycle from a spec: write the body with `matt-pocock:pr`, and add `Closes #<spec>, #<ticket>...`
+  for every ticket the cycle finished. Update `GLOSSARY.md`, `docs/adr/` and the repo's state doc
+  if the cycle changed a term, made a lasting decision, or moved the product's state.
 - Record the PR URL in STATE.md, tell the owner (PushNotification if available, and chat).
 - Cycle n+1, Phase PLAN, and run the PLAN step now (the new planner reads this cycle's PR and
   what was left over).
