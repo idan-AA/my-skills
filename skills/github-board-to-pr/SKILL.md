@@ -1,6 +1,6 @@
 ---
 name: github-board-to-pr
-description: Turn every card the owner queued in "Needs Building" on a GitHub project board into a reviewed PR, then move the card to "Needs Dev Review". This session is the Opus manager. Fresh sonnet-builder agents build each card in its own worktree, a fresh Opus reviewer checks it, and the owner approves each commit. Use when the owner says "/github-board-to-pr", "build the board", "work the Needs Building column", "turn the board cards into PRs", or names a board (`/github-board-to-pr taxace`). If nothing is queued, it also picks up stale In progress cards. It never merges.
+description: Turn every card the owner queued in "Needs Building" on a GitHub project board into a reviewed PR, then move the card to "Needs Dev Review". This session is the Opus manager. Fresh sonnet-builder agents build each card in its own worktree, a fresh Opus reviewer checks it, and the owner approves each commit. Use when the owner says "/github-board-to-pr", "build the board", "work the Needs Building column", "turn the board cards into PRs", or names a board (`/github-board-to-pr yourapp`). If nothing is queued, it also picks up stale In progress cards. It never merges.
 ---
 
 # GitHub board to PR
@@ -38,7 +38,7 @@ agents never do either, and this session commits only in step 5, one card at a t
 whether the repo has commit gates.
 
 Pick the project:
-1. If the owner named one (`/github-board-to-pr taxace`), use it (match `name`, case-insensitive).
+1. If the owner named one (`/github-board-to-pr yourapp`), use it (match `name`, case-insensitive).
 2. Otherwise use the entry whose `repoRoot` is the current working directory (or the git toplevel containing it).
 3. Otherwise, if the current directory is a git repo with a GitHub remote, set it up as a new board (below).
 4. Otherwise ask which board.
@@ -198,7 +198,7 @@ For each, using `git -C "<worktree>"`:
    - Repos with `hasCommitGates: true` refuse a commit until the owner has OK'd it. Before committing, show the owner the card,
      the diff stat and the reviewer verdict, and ask whether to commit this one. Only after a yes for this specific commit, follow
      the repo hook's own instructions for an owner-approved commit. A yes for one card is not a yes for the next.
-   - If a review hook (AirTight's commit-review) denies the commit, show the owner its reasons, leave the worktree as it is, count
+   - If a review hook (one project's commit-review) denies the commit, show the owner its reasons, leave the worktree as it is, count
      the card as needs-attention, and move on. Never work around a hook.
 4. **Push**: `git -C "<worktree>" push -u origin build/<slug>` (may ask the owner). Never force-push.
 5. **PR**: `gh pr create --repo <repo> --base <baseBranch> --head build/<slug> --title "<conventional title, under 70 chars>"

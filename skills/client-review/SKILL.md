@@ -121,7 +121,7 @@ Stop every server you started and remove the `_before` worktrees when the shots 
   before version (the production branch just before the first card's work merged) and ONE after version (the branch
   that holds all of it). Two servers total, not one per card. Say in the intro that "before" is the app before this
   round.
-- **Match production's settings.** Feature switches that production turns on (Taxace: `PACKETS_V2=1`) must be in the
+- **Match production's settings.** Feature switches that production turns on (yourapp: `PACKETS_V2=1`) must be in the
   worktrees' `.env.local` before the servers start, or screens differ from what the client sees. Check the project's
   flags file before shooting.
 - **Sign in without seeing the password:** write a small fill script from `.env` into the scratchpad and run it with
